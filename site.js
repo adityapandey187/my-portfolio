@@ -236,7 +236,7 @@
 
     // 3d tilt
     $$(".tilt").forEach((el) => {
-      const strength = el.classList.contains("portrait-frame") ? 5 : 4;
+      const strength = el.classList.contains("portrait-frame") ? 3 : 2.6;
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width - 0.5;
@@ -254,16 +254,63 @@
     $$(".magnetic").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.16;
-        const y = (e.clientY - r.top - r.height / 2) * 0.22;
+        const x = (e.clientX - r.left - r.width / 2) * 0.07;
+        const y = (e.clientY - r.top - r.height / 2) * 0.10;
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       }, { passive: true });
       el.addEventListener("pointerleave", () => {
-        el.style.transition = "transform .5s cubic-bezier(.22,1,.36,1)";
+        el.style.transition = "transform .5s var(--ease)";
         el.style.transform = "";
         window.setTimeout(() => { el.style.transition = ""; }, 500);
       });
+      // press feedback must survive the inline magnet transform
+      el.addEventListener("pointerdown", () => {
+        el.style.transition = "transform 140ms cubic-bezier(.23,1,.32,1)";
+        el.style.transform = "scale(.985)";
+      });
+      const release = () => {
+        el.style.transform = "";
+        window.setTimeout(() => { el.style.transition = ""; }, 200);
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
     });
+  }
+
+  /* ---------- featured work: settle once, then drift with the page ---------- */
+  const featured = document.querySelector(".work-card:first-child .work-media img");
+  if (featured && !reduceMotion) {
+    let drift = 0;
+    let settle = 0;
+    let raf = null;
+    let seen = false;
+    const render = () => {
+      raf = null;
+      const scale = (1.05 - 0.05 * settle).toFixed(4);
+      featured.style.transform = `translate3d(0,${drift.toFixed(2)}px,0) scale(${scale})`;
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
+    const onFeaturedScroll = () => {
+      const r = featured.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const p = (r.top + r.height / 2 - vh / 2) / vh;
+      drift = Math.max(-12, Math.min(12, -p * 22));
+      if (!seen && r.top < vh * 0.92) {
+        seen = true;
+        const t0 = performance.now();
+        const tick = (now) => {
+          const raw = Math.min(1, (now - t0) / 900);
+          settle = 1 - Math.pow(1 - raw, 3);
+          queue();
+          if (raw < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+      queue();
+    };
+    window.addEventListener("scroll", onFeaturedScroll, { passive: true });
+    window.addEventListener("resize", onFeaturedScroll);
+    onFeaturedScroll();
   }
 
   /* ---------- case studies ---------- */

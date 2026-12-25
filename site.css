@@ -655,3 +655,105 @@ body.case-open{overflow:hidden}
   .strip-track{animation:none}
   .hero-bg canvas{display:none}
 }
+
+/* =========================================================
+   Refinement pass — motion spec, depth, calm showcase
+   ========================================================= */
+:root{
+  --ease:cubic-bezier(.23,1,.32,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+  --dur-feedback:150ms;
+  --dur-hover:200ms;
+  --dur-reveal:480ms;
+  --dur-panel:380ms;
+  --lift-shadow:0 1px 0 rgba(255,246,232,.05) inset,0 16px 36px -32px rgba(0,0,0,.85);
+  --lift-shadow-hi:0 1px 0 rgba(255,246,232,.09) inset,0 30px 60px -36px rgba(0,0,0,.95);
+}
+
+/* reveals: shorter, tighter stagger */
+[data-reveal]{
+  transform:translateY(16px);
+  transition:opacity var(--dur-reveal) var(--ease),transform var(--dur-reveal) var(--ease);
+}
+
+/* buttons: real press feedback, quieter magnet */
+.btn{
+  transition:transform 220ms var(--ease),background var(--dur-hover) ease,border-color var(--dur-hover) ease,box-shadow 260ms var(--ease),color var(--dur-feedback) ease;
+}
+.btn:active{transform:scale(.985)}
+.btn-solid:hover{transform:translateY(-1px)}
+.btn-ghost:hover{transform:translateY(-1px)}
+
+/* cards: depth + hairline, calmer lift */
+.work-media,.skill-card,.service-card,.contact-card,.contact-form,.panel-card,.faq-list details,.faq-aside{
+  box-shadow:var(--lift-shadow);
+}
+.work-media,.skill-card,.service-card,.contact-card{
+  transition:transform 260ms var(--ease),border-color var(--dur-hover) ease,background var(--dur-hover) ease,box-shadow 300ms var(--ease);
+}
+.skill-card:hover,.service-card:hover{transform:translateY(-3px);box-shadow:var(--lift-shadow-hi)}
+.contact-card:hover{transform:translateY(-2px);box-shadow:var(--lift-shadow-hi)}
+.work-media:hover{box-shadow:var(--lift-shadow-hi)}
+.work-media{transform:translateZ(0)}
+
+/* links: small, quick response */
+.link-u{transition:color var(--dur-hover) ease,border-color var(--dur-hover) ease,transform var(--dur-feedback) var(--ease)}
+.link-u:hover{transform:translateY(-1px)}
+.link-u:active{transform:translateY(0)}
+
+/* faq rows */
+.faq-list details{transition:border-color var(--dur-hover) ease,background var(--dur-hover) ease,box-shadow 260ms var(--ease)}
+.faq-list summary{transition:color var(--dur-hover) ease}
+
+/* hero: one signature moment — a single light sweep across the panel */
+.panel-card{position:relative;overflow:hidden}
+.panel-card::after{
+  content:"";position:absolute;inset:-1px;pointer-events:none;z-index:1;
+  background:linear-gradient(104deg,transparent 26%,rgba(255,246,232,.16) 44%,rgba(255,246,232,.04) 52%,transparent 68%);
+  transform:translateX(-130%);
+  animation:panelSweep 1600ms var(--ease) 1000ms 1 forwards;
+}
+@keyframes panelSweep{to{transform:translateX(130%)}}
+
+/* featured work: a calm frame that settles once and drifts with the page
+   (the transform is driven in site.js so scroll and settle never fight) */
+.work-card:first-child .work-media{border-color:rgba(241,234,224,.14)}
+.work-card:first-child .work-media img{will-change:transform}
+
+/* drawer + case panel timing */
+.drawer.open{animation-duration:var(--dur-panel)}
+.case-panel{animation-duration:var(--dur-panel)}
+
+/* strip + chips: faster, smaller */
+.chips li{transition:transform 240ms var(--ease),border-color var(--dur-hover) ease,background var(--dur-hover) ease}
+.chips li:hover{transform:translateY(-2px)}
+
+@media (prefers-reduced-motion:reduce){
+  .panel-card::after{display:none}
+}
+
+/* ---------- editorial structure: more air, hairline rules, framed feature ---------- */
+.section{padding:clamp(4.5rem,7.5vw,7.25rem) 0}
+.sec-head{padding-top:1.15rem;border-top:1px solid rgba(241,234,224,.09)}
+.sec-head.center{border-top:0;padding-top:0}
+.h2{font-size:clamp(2rem,4.5vw,3.3rem);line-height:1.04;letter-spacing:-.038em}
+.sec-head h2{margin-top:1rem}
+.eyebrow{letter-spacing:.2em}
+.work-grid{gap:clamp(2.4rem,4vw,3.6rem)}
+.work-card:first-child .work-media{
+  border-radius:20px;
+  box-shadow:0 1px 0 rgba(255,246,232,.10) inset,0 40px 90px -60px rgba(0,0,0,1);
+}
+.work-card:first-child .work-media img{border-radius:19px}
+.work-card:first-child .work-media::after{
+  background:linear-gradient(180deg,rgba(8,7,6,.02) 0%,rgba(8,7,6,.06) 62%,rgba(8,7,6,.34) 100%);
+}
+.skill-card,.service-card{padding-top:1.7rem}
+.service-card h3{font-size:1.22rem}
+.service-card .price strong{font-size:1.35rem}
+.principles{margin-top:1.6rem}
+.footer{padding-top:3rem}
+@media (max-width:620px){
+  .section{padding:clamp(3.5rem,9vw,4.5rem) 0}
+  .h2{font-size:clamp(1.9rem,7.6vw,2.4rem)}
+}
